@@ -1,0 +1,22 @@
+---
+# Inputs:
+#   nexus_set_ssrf_policy_enabled
+#   nexus_set_ssrf_policy_allowedIPs
+#   nexus_set_ssrf_policy_allowedDomains
+#   nexus_api_scheme: http
+#   nexus_api_hostname: lightwell.localdomain
+#   nexus_api_port: 8083
+#   nexus_admin_username: admin
+#   nexus_admin_password: abc123
+- name: Apply SSRF Policy
+  ansible.builtin.include_role:
+    name: nexus_api
+    apply:
+      vars:
+        nexus_api_path: "service/rest/v1/security/ssrf-protection"
+        nexus_api_method: "PUT"
+        nexus_api_body:
+          enabled: "{{ nexus_set_ssrf_policy_enabled }}"
+          allowedIPs: "{{ nexus_set_ssrf_policy_allowedIPs }}"
+          allowedDomains: "{{ nexus_set_ssrf_policy_allowedDomains }}"
+  register: nexus_set_ssrf_policy_output

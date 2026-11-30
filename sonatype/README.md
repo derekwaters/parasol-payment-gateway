@@ -1,4 +1,52 @@
-# Setting up Sonatype Nexus OSS
+# Configuring Sonatype Nexus for a Lightwell demo
+
+To deploy Sonatype Nexus in its entirety automatically, create a vars file containing the definitions you need called extra_vars.yml:
+
+```yaml
+---
+lw_username: <Lightwell Service Account username>
+lw_token: <Lightwell Service Account token>
+```
+
+Create an inventory file with the hostname of your Sonatype Nexus host, then to run the install and configure process, run:
+
+```bash
+ansible-playbook -i inventory -e @extra_vars.yml setup_sonatype.yml -K
+```
+
+(sudo access is needed to install and configure systemd services)
+
+The first time you run the process, a new admin password will be generated for your Nexus install. The playbook writes this out at the end of the output. As soon as you log in the first time you will be asked to change this. Once you've done that, you should specify the new admin password in extra_vars.yml for future runs of this playbook:
+
+```yaml
+---
+lw_username: <Lightwell Service Account username>
+lw_token: <Lightwell Service Account token>
+nexus_admin_password: <Your new Nexus admin account password>
+```
+
+# Existing Sonatype Nexus Config Automation
+
+To apply default repo configuration on a pre-setup Sonatype Nexus, from this folder create a vars file containing the definitions you need called extra_vars.yml:
+
+```yaml
+---
+lw_username: <Lightwell Service Account username>
+lw_token: <Lightwell Service Account token>
+nexus_api_scheme: <http or https>
+nexus_api_hostname: <Nexus hostname>
+nexus_api_port: <Nexus port number>
+nexus_admin_username: <Nexus admin username>
+nexus_admin_password: <Nexus admin password>
+```
+
+Then run the following ansible command:
+
+```bash
+ansible-playbook -i inventory -e @extra_vars.yml set_repo.yml
+```
+
+# Manually setting up Sonatype Nexus OSS
 
 You can run Sonatype Nexus OSS as a systemd service by:
 
@@ -22,39 +70,3 @@ echo ./admin-password
 
 The admin username is 'admin'
 
-# Configuring for a Lightwell demo
-
-TODO:
-
-Need to go to the API -> search for ssrf -> do a PUT to add "packages.redhat.com" as an allowed domain
-
-
-# Sonatype Nexus Config Automation
-
-To apply default repo configuration, from this folder create a vars file containing the definitions you need called extra_vars.yml:
-
-```yaml
----
-lw_username: <Lightwell Service Account username>
-lw_token: <Lightwell Service Account token>
-nexus_api_scheme: <http or https>
-nexus_api_hostname: <Nexus hostname>
-nexus_api_port: <Nexus port number>
-nexus_api_username: <Nexus admin username>
-nexus_api_password: <Nexus admin password>
-```
-
-Then run the following ansible command:
-
-```bash
-echo "localhost" > inventory
-ansible-playbook -i inventory -e @extra_vars.yml set_repo.yml
-```
-
-
-
-
-Then add two Proxy libraries for remediated and validated Maven
-Then add a group repository with the two lightwell and then the maven-central repo
-Do the same for npm?
-Configure your build tools

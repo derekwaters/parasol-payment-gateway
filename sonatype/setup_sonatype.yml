@@ -2,12 +2,320 @@
 - name: Setup Sonatype Nexus to demo Lightwell
   hosts: all
   gather_facts: false
+  vars:
+    set_repos:
+      - format: maven
+        type: proxy
+        details:
+          name: lightwell-validated-java-demo
+          format: "maven2"
+          online: true
+          type: "proxy"
+          proxy:
+            contentMaxAge: -1
+            metadataMaxAge: 1440
+            preserveEncodedCharacters: false
+            remoteUrl: "https://packages.redhat.com/lightwell/public-lightwell-demo/java/validated/"
+          negativeCache:
+            enabled: true
+            timeToLive: 1440
+          storage:
+            blobStoreName: "default"
+            strictContentTypeValidation: true
+            writePolicy: "ALLOW"
+          httpClient:
+            authentication: null
+          maven:
+            contentDisposition: "ATTACHMENT"
+            layoutPolicy: "STRICT"
+            versionPolicy: "RELEASE"
+      - format: maven
+        type: proxy
+        details:
+          name: lightwell-remediated-java-demo
+          format: "maven2"
+          online: true
+          type: "proxy"
+          proxy:
+            contentMaxAge: -1
+            metadataMaxAge: 1440
+            preserveEncodedCharacters: false
+            remoteUrl: "https://packages.redhat.com/lightwell/public-lightwell-demo/java/remediated/"
+          negativeCache:
+            enabled: true
+            timeToLive: 1440
+          storage:
+            blobStoreName: "default"
+            strictContentTypeValidation: true
+            writePolicy: "ALLOW"
+          httpClient:
+            authentication: null
+          maven:
+            contentDisposition: "ATTACHMENT"
+            layoutPolicy: "STRICT"
+            versionPolicy: "RELEASE"
+      - format: maven
+        type: group
+        details:
+          name: lightwell-enabled-maven-demo
+          format: "maven2"
+          online: true
+          type: "group"
+          storage:
+            blobStoreName: default
+            strictContentTypeValidation: true
+          group:
+            memberNames:
+              - lightwell-remediated-java-demo
+              - lightwell-validated-java-demo
+              - maven-central
+
+      - format: maven
+        type: proxy
+        details:
+          name: lightwell-validated-java
+          format: "maven2"
+          online: true
+          type: "proxy"
+          proxy:
+            contentMaxAge: -1
+            metadataMaxAge: 1440
+            preserveEncodedCharacters: false
+            remoteUrl: "https://packages.redhat.com/lightwell/java/validated/"
+          negativeCache:
+            enabled: true
+            timeToLive: 1440
+          storage:
+            blobStoreName: "default"
+            strictContentTypeValidation: true
+            writePolicy: "ALLOW"
+          httpClient:
+            authentication:
+              type: username
+              username: "{{ lw_username }}"
+              password: "{{ lw_token }}"
+          maven:
+            contentDisposition: "ATTACHMENT"
+            layoutPolicy: "STRICT"
+            versionPolicy: "RELEASE"
+      - format: maven
+        type: proxy
+        details:
+          name: lightwell-remediated-java
+          format: "maven2"
+          online: true
+          type: "proxy"
+          proxy:
+            contentMaxAge: -1
+            metadataMaxAge: 1440
+            preserveEncodedCharacters: false
+            remoteUrl: "https://packages.redhat.com/lightwell/java/remediated/"
+          negativeCache:
+            enabled: true
+            timeToLive: 1440
+          storage:
+            blobStoreName: "default"
+            strictContentTypeValidation: true
+            writePolicy: "ALLOW"
+          httpClient:
+            authentication: 
+              type: username
+              username: "{{ lw_username }}"
+              password: "{{ lw_token }}"
+          maven:
+            contentDisposition: "ATTACHMENT"
+            layoutPolicy: "STRICT"
+            versionPolicy: "RELEASE"
+      - format: maven
+        type: group
+        details:
+          name: lightwell-enabled-maven
+          format: "maven2"
+          online: true
+          type: "group"
+          storage:
+            blobStoreName: default
+            strictContentTypeValidation: true
+          group:
+            memberNames:
+              - lightwell-remediated-java
+              - lightwell-validated-java
+              - maven-central
+
+
+      - format: npm
+        type: proxy
+        details:
+          name: lightwell-validated-javascript
+          format: npm
+          type: proxy
+          online: true
+          storage:
+            blobStoreName: default
+            strictContentTypeValidation: true
+            writePolicy: "ALLOW"
+          proxy:
+            remoteUrl: "https://packages.redhat.com/lightwell/javascript/validated/"
+            contentMaxAge: -1
+            metadataMaxAge: 1440
+            preserveEncodedCharacters: false
+          negativeCache:
+            enabled: true
+            timeToLive: 1440
+          httpClient:
+            authentication:
+              type: username
+              username: "{{ lw_username }}"
+              password: "{{ lw_token }}"
+          npm:
+            removeQuarantinedVersions: false
+      - format: npm
+        type: proxy
+        details:
+          name: npmjs-default
+          format: npm
+          type: proxy
+          online: true
+          storage:
+            blobStoreName: default
+            strictContentTypeValidation: true
+            writePolicy: "ALLOW"
+          proxy:
+            remoteUrl: "https://registry.npmjs.org"
+            contentMaxAge: -1
+            metadataMaxAge: 1440
+            preserveEncodedCharacters: false
+          negativeCache:
+            enabled: true
+            timeToLive: 1440
+          httpClient:
+            authentication: null
+          npm:
+            removeQuarantinedVersions: false
+      - format: npm
+        type: group
+        details:
+          name: lightwell-enabled-npm
+          format: "npm"
+          online: true
+          type: "group"
+          storage:
+            blobStoreName: default
+            strictContentTypeValidation: true
+          group:
+            memberNames:
+              - lightwell-validated-javascript
+              - npmjs-default
+
+      - format: pypi
+        type: proxy
+        details:
+          name: lightwell-remediated-python
+          format: pypi
+          type: proxy
+          online: true
+          storage:
+            blobStoreName: default
+            strictContentTypeValidation: true
+            writePolicy: "ALLOW"
+          proxy:
+            remoteUrl: "https://packages.redhat.com/lightwell/python/remediated/"
+            contentMaxAge: -1
+            metadataMaxAge: 1440
+            preserveEncodedCharacters: false
+          negativeCache:
+            enabled: true
+            timeToLive: 1440
+          httpClient:
+            authentication:
+              type: username
+              username: "{{ lw_username }}"
+              password: "{{ lw_token }}"
+          pypi:
+            suffix: "/simple"
+            removeQuarantinedVersions: false
+      - format: pypi
+        type: proxy
+        details:
+          name: lightwell-validated-python
+          format: pypi
+          type: proxy
+          online: true
+          storage:
+            blobStoreName: default
+            strictContentTypeValidation: true
+            writePolicy: "ALLOW"
+          proxy:
+            remoteUrl: "https://packages.redhat.com/lightwell/python/validated/"
+            contentMaxAge: -1
+            metadataMaxAge: 1440
+            preserveEncodedCharacters: false
+          negativeCache:
+            enabled: true
+            timeToLive: 1440
+          httpClient:
+            authentication:
+              type: username
+              username: "{{ lw_username }}"
+              password: "{{ lw_token }}"
+          pypi:
+            suffix: "/simple"
+            removeQuarantinedVersions: false
+      - format: pypi
+        type: proxy
+        details:
+          name: pypi-default
+          format: pypi
+          type: proxy
+          online: true
+          storage:
+            blobStoreName: default
+            strictContentTypeValidation: true
+            writePolicy: "ALLOW"
+          proxy:
+            remoteUrl: "https://pypi.org/"
+            contentMaxAge: -1
+            metadataMaxAge: 1440
+            preserveEncodedCharacters: false
+          negativeCache:
+            enabled: true
+            timeToLive: 1440
+          httpClient:
+            authentication: null
+          pypi:
+            suffix: "/simple"
+            removeQuarantinedVersions: false
+      - format: pypi
+        type: group
+        details:
+          name: lightwell-enabled-pypi
+          format: "pypi"
+          online: true
+          type: "group"
+          storage:
+            blobStoreName: default
+            strictContentTypeValidation: true
+          group:
+            memberNames:
+              - lightwell-remediated-python
+              - lightwell-validated-python
+              - pypi-default
+
+
+
+
 
   tasks:
+    - name: Ensure variables are defined
+      ansible.builtin.assert:
+        that:
+          - lw_username is defined
+          - lw_token is defined
+
     - name: Ensure the service definitions are installed
       become: true
       ansible.builtin.copy:
-        src: item
+        src: "{{ item }}"
         dest: /etc/containers/systemd/
         mode: 0644
       loop:
@@ -25,19 +333,56 @@
     - name: Retrieve the admin password
       containers.podman.podman_container_copy:
         src: /nexus-data/admin.password
-        dest: ./
+        dest: /tmp/
         container: systemd-sonatype
         from_container: true
+      become: true
+      when: nexus_admin_password is not defined
 
     - name: Store the password
       ansible.builtin.set_fact:
-        __admin_pwd: "{{ lookup('ansible.builtin.file', './admin.password') }}"
-    
+        __admin_pwd: "{{ lookup('ansible.builtin.file', '/tmp/admin.password') }}"
+      become: true
+      when: nexus_admin_password is not defined
+
     - name: Cleanup the admin password
       ansible.builtin.file:
-        path: ./admin.password
+        path: /tmp/admin.password
         state: absent
+      become: true
+
+    - name: Setup vars needed for creating repos
+      ansible.builtin.set_fact:
+        nexus_api_scheme: "http"
+        nexus_api_hostname: "{{ inventory_hostname }}"
+        nexus_api_port: 8083
+        nexus_admin_username: "admin"
+
+    - name: Setup admin password var needed for creating repos
+      ansible.builtin.set_fact:
+        nexus_admin_password: "{{ __admin_pwd }}"
+      when: nexus_admin_password is not defined
+
+    - name: Ensure SSRF Security allows packages.redhat.com
+      ansible.builtin.include_role:
+        name: nexus_set_ssrf_policy
+        apply:
+          vars:
+            nexus_set_ssrf_policy_enabled: true
+            nexus_set_ssrf_policy_allowedIPs: []
+            nexus_set_ssrf_policy_allowedDomains:
+              - "packages.redhat.com"
+
+    - name: Apply the repos
+      ansible.builtin.include_role:
+        name: nexus_set_repo
+        apply:
+          vars:
+            nexus_set_repo_format: "{{ item.format }}"
+            nexus_set_repo_type: "{{ item.type }}"
+            nexus_set_repo_details: "{{ item.details }}"
+      loop: "{{ set_repos }}"
 
     - name: Write out information about the new instance
       ansible.builtin.debug:
-        msg: "The Sonatype Nexus instance can be accessed at http://{{ ansible_hostname }}:8083/.\nThe admin username is 'admin' and the password is '{{ __admin_pwd }}'"
+        msg: "The Sonatype Nexus instance can be accessed at http://{{ inventory_hostname }}:8083/.\nThe admin username is 'admin' and the password is '{{ nexus_admin_password }}'"
